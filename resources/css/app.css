@@ -1,0 +1,11 @@
+@import "tailwindcss";
+
+@layer components {
+    .auth-input {
+        @apply w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm outline-none transition focus:border-[#174765] focus:ring-2 focus:ring-[#174765]/10;
+    }
+
+    .auth-error {
+        @apply mt-1 text-xs text-red-600;
+    }
+}
