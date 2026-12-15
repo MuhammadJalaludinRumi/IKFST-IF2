@@ -31,6 +31,7 @@ class User extends Authenticatable
             'is_dosen' => 'boolean',
             'is_admin' => 'boolean',
             'is_active' => 'boolean',
+            'is_superAdmin' => 'boolean',
         ];
     }
 }

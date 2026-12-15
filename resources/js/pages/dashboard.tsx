@@ -9,6 +9,7 @@ interface DashboardProps {
       is_kosma: boolean;
       is_dosen: boolean;
       is_admin: boolean;
+      is_superAdmin: boolean;
     };
   };
 }
@@ -16,7 +17,7 @@ interface DashboardProps {
 export default function Dashboard({ auth }: DashboardProps) {
   const user = auth.user;
 
-  const canSubmitForm = user.is_kosma || user.is_dosen;
+  const canSubmitForm = user.is_kosma || user.is_dosen || user.is_superAdmin;
 
   const menus = [
     {

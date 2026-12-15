@@ -24,6 +24,7 @@ class HandleInertiaRequests extends Middleware
                         'is_kosma',
                         'is_dosen',
                         'is_admin',
+                        'is_superAdmin',
                     ]),
             ],
 

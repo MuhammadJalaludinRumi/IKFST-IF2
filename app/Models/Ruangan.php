@@ -16,7 +16,15 @@ class Ruangan extends Model
         'jam_selesai',
         'nama_ruangan',
         'dosen',
+        'is_dipakai',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'is_dipakai' => 'boolean',
+        ];
+    }
 
     public function gedung()
     {
