@@ -16,4 +16,5 @@ class Gedung extends Model
     {
         return $this->hasMany(Ruangan::class);
     }
+    
 }

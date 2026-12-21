@@ -1,16 +1,17 @@
-
-import { Head, Link, router, useForm } from "@inertiajs/react";
-import AppLayout from "@/layouts/AppLayout";
+import { Head, router, useForm } from "@inertiajs/react";
+import AppLayout from "../../../layouts/AppLayout";
 import { useState } from "react";
 
 interface User {
     id: number;
     nama: string;
     kelas: string | null;
+    nim: string | null;
     email: string;
     is_admin: boolean;
     is_kosma: boolean;
     is_dosen: boolean;
+    is_pj: boolean;
     is_active: boolean;
 }
 
@@ -44,22 +45,26 @@ interface Props {
 interface UserForm {
     nama: string;
     kelas: string;
+    nim: string;
     email: string;
     password: string;
     is_admin: boolean;
     is_kosma: boolean;
     is_dosen: boolean;
+    is_pj: boolean;
     is_active: boolean;
 }
 
 const initialForm: UserForm = {
     nama: "",
     kelas: "",
+    nim: "",
     email: "",
     password: "",
     is_admin: false,
     is_kosma: false,
     is_dosen: false,
+    is_pj: false,
     is_active: true,
 };
 
@@ -84,11 +89,13 @@ export default function UsersIndex({ auth, users, filters }: Props) {
         form.setData({
             nama: user.nama,
             kelas: user.kelas ?? "",
+            nim: user.nim ?? "",
             email: user.email,
             password: "",
             is_admin: user.is_admin,
             is_kosma: user.is_kosma,
             is_dosen: user.is_dosen,
+            is_pj: user.is_pj,
             is_active: user.is_active,
         });
 
@@ -140,10 +147,7 @@ export default function UsersIndex({ auth, users, filters }: Props) {
     }
 
     return (
-        <AppLayout
-            userName={auth.user.nama}
-            userEmail={auth.user.email}
-        >
+        <AppLayout userName={auth.user.nama} userEmail={auth.user.email}>
             <Head title="Pendataan Users" />
 
             <div className="space-y-6 p-6">
@@ -173,10 +177,7 @@ export default function UsersIndex({ auth, users, filters }: Props) {
 
                 {/* STATISTIK */}
                 <div className="grid gap-4 sm:grid-cols-3">
-                    <StatCard
-                        title="Total Users"
-                        value={users.total}
-                    />
+                    <StatCard title="Total Users" value={users.total} />
 
                     <StatCard
                         title="Halaman"
@@ -202,15 +203,12 @@ export default function UsersIndex({ auth, users, filters }: Props) {
                             </p>
                         </div>
 
-                        <form
-                            onSubmit={handleSearch}
-                            className="flex gap-2"
-                        >
+                        <form onSubmit={handleSearch} className="flex gap-2">
                             <input
                                 type="text"
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
-                                placeholder="Cari nama atau email..."
+                                placeholder="Cari nama, email, atau NIM..."
                                 className="w-full rounded-lg border border-gray-200 px-4 py-2 text-sm outline-none focus:border-green-700 sm:w-64"
                             />
 
@@ -228,6 +226,7 @@ export default function UsersIndex({ auth, users, filters }: Props) {
                             <thead className="bg-gray-50 text-xs uppercase text-gray-500">
                                 <tr>
                                     <th className="px-5 py-4">Pengguna</th>
+                                    <th className="px-5 py-4">NIM</th>
                                     <th className="px-5 py-4">Kelas</th>
                                     <th className="px-5 py-4">Role</th>
                                     <th className="px-5 py-4">Status</th>
@@ -255,6 +254,10 @@ export default function UsersIndex({ auth, users, filters }: Props) {
                                             </td>
 
                                             <td className="px-5 py-4 text-gray-600">
+                                                {user.nim || "-"}
+                                            </td>
+
+                                            <td className="px-5 py-4 text-gray-600">
                                                 {user.kelas || "-"}
                                             </td>
 
@@ -268,12 +271,17 @@ export default function UsersIndex({ auth, users, filters }: Props) {
                                                         <RoleBadge label="Kosma" />
                                                     )}
 
+                                                    {user.is_pj && (
+                                                        <RoleBadge label="PJ" />
+                                                    )}
+
                                                     {user.is_dosen && (
                                                         <RoleBadge label="Dosen" />
                                                     )}
 
                                                     {!user.is_admin &&
                                                         !user.is_kosma &&
+                                                        !user.is_pj &&
                                                         !user.is_dosen && (
                                                             <RoleBadge label="User" />
                                                         )}
@@ -320,7 +328,7 @@ export default function UsersIndex({ auth, users, filters }: Props) {
                                 ) : (
                                     <tr>
                                         <td
-                                            colSpan={5}
+                                            colSpan={6}
                                             className="px-5 py-12 text-center text-gray-500"
                                         >
                                             Tidak ada pengguna ditemukan.
@@ -389,10 +397,7 @@ export default function UsersIndex({ auth, users, filters }: Props) {
                             </button>
                         </div>
 
-                        <form
-                            onSubmit={submitForm}
-                            className="space-y-5 p-6"
-                        >
+                        <form onSubmit={submitForm} className="space-y-5 p-6">
                             <div className="grid gap-4 sm:grid-cols-2">
                                 <FormField
                                     label="Nama"
@@ -401,6 +406,15 @@ export default function UsersIndex({ auth, users, filters }: Props) {
                                         form.setData("nama", value)
                                     }
                                     error={form.errors.nama}
+                                />
+
+                                <FormField
+                                    label="NIM"
+                                    value={form.data.nim}
+                                    onChange={(value) =>
+                                        form.setData("nim", value)
+                                    }
+                                    error={form.errors.nim}
                                 />
 
                                 <FormField
@@ -458,6 +472,14 @@ export default function UsersIndex({ auth, users, filters }: Props) {
                                     />
 
                                     <RoleCheckbox
+                                        label="PJ"
+                                        checked={form.data.is_pj}
+                                        onChange={(value) =>
+                                            form.setData("is_pj", value)
+                                        }
+                                    />
+
+                                    <RoleCheckbox
                                         label="Dosen"
                                         checked={form.data.is_dosen}
                                         onChange={(value) =>
@@ -468,7 +490,10 @@ export default function UsersIndex({ auth, users, filters }: Props) {
 
                                 <p className="mt-3 text-xs text-gray-500">
                                     Satu pengguna dapat memiliki beberapa role.
-                                    Role Super Admin tidak dapat diubah dari sini.
+                                    Kosma dan PJ hanya bisa mengubah status
+                                    kelas yang sama dengan kolom Kelas miliknya.
+                                    Role Super Admin tidak dapat diubah dari
+                                    sini.
                                 </p>
                             </div>
 
@@ -482,8 +507,8 @@ export default function UsersIndex({ auth, users, filters }: Props) {
                                 />
 
                                 <p className="mt-1 text-xs text-gray-500">
-                                    Nonaktifkan untuk mencegah pengguna menggunakan akun.
-                                    Pastikan backend juga memeriksa status ini saat login.
+                                    Nonaktifkan untuk mencegah pengguna
+                                    menggunakan akun.
                                 </p>
                             </div>
 
@@ -588,9 +613,7 @@ function FormField({
                 className="w-full rounded-lg border border-gray-200 px-3 py-2.5 text-sm outline-none focus:border-green-700"
             />
 
-            {error && (
-                <p className="mt-1 text-xs text-red-600">{error}</p>
-            )}
+            {error && <p className="mt-1 text-xs text-red-600">{error}</p>}
         </div>
     );
 }

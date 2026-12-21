@@ -56,9 +56,24 @@ class GedungController extends Controller
             ->paginate(10)
             ->withQueryString();
 
+        $user = $request->user();
+
+        $ruangans->through(function (Ruangan $ruangan) use ($user) {
+            $ruangan->setAttribute(
+                'can_manage',
+                $user?->canManageRuangan($ruangan) ?? false
+            );
+
+            return $ruangan;
+        });
+
         return Inertia::render($page, [
             'gedung' => $gedung,
             'ruangans' => $ruangans,
+            'canEditStatus' => (bool) ($user?->is_superAdmin
+                || $user?->is_admin
+                || $user?->is_kosma
+                || $user?->is_pj),
             'filters' => [
                 'kelas' => $validated['kelas'] ?? '',
                 'hari' => $validated['hari'] ?? '',
@@ -72,12 +87,9 @@ class GedungController extends Controller
         $user = $request->user();
 
         abort_unless(
-            $user->is_kosma ||
-                $user->is_dosen ||
-                $user->is_admin ||
-                $user->is_superAdmin,
+            $request->user()->canManageRuangan($ruangan),
             403,
-            'Kamu tidak memiliki akses untuk mengubah status ruangan.'
+            'Kamu hanya bisa mengubah status kelas kamu sendiri.'
         );
 
         $validated = $request->validate([

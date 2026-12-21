@@ -14,7 +14,7 @@ class PengajuanController extends Controller
         $user = $request->user();
 
         abort_unless(
-            $user && ($user->is_kosma || $user->is_dosen),
+            $user && ($user->is_kosma || $user->is_dosen|| $user->is_pj || $user->is_superAdmin),
             403,
             'Kamu tidak memiliki akses ke halaman ini.'
         );

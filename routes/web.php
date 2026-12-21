@@ -123,4 +123,6 @@ Route::middleware('auth')->group(function () {
         NotifikasiController::class,
         'markAsRead',
     ])->name('notifikasi.read');
+
+    
 });

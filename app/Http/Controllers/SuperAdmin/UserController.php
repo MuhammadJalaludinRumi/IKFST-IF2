@@ -5,7 +5,6 @@ namespace App\Http\Controllers\SuperAdmin;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 
@@ -18,7 +17,8 @@ class UserController extends Controller
             ->when($request->search, function ($query, $search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('nama', 'like', "%{$search}%")
-                        ->orWhere('email', 'like', "%{$search}%");
+                        ->orWhere('email', 'like', "%{$search}%")
+                        ->orWhere('nim', 'like', "%{$search}%");
                 });
             })
             ->latest()
@@ -28,10 +28,12 @@ class UserController extends Controller
                 'id' => $user->id,
                 'nama' => $user->nama,
                 'kelas' => $user->kelas,
+                'nim' => $user->nim,
                 'email' => $user->email,
                 'is_admin' => $user->is_admin,
                 'is_kosma' => $user->is_kosma,
                 'is_dosen' => $user->is_dosen,
+                'is_pj' => $user->is_pj,
                 'is_active' => $user->is_active,
             ]);
 
@@ -48,16 +50,17 @@ class UserController extends Controller
         $validated = $request->validate([
             'nama' => ['required', 'string', 'max:255'],
             'kelas' => ['nullable', 'string', 'max:255'],
+            'nim' => ['nullable', 'string', 'max:30', 'unique:users,nim'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', 'min:8'],
             'is_admin' => ['required', 'boolean'],
             'is_kosma' => ['required', 'boolean'],
             'is_dosen' => ['required', 'boolean'],
+            'is_pj' => ['required', 'boolean'],
             'is_active' => ['required', 'boolean'],
         ]);
 
-        $validated['password'] = Hash::make($validated['password']);
-
+        // password otomatis di-hash oleh cast 'hashed' di model User
         User::create($validated);
 
         return back()->with('success', 'User berhasil ditambahkan.');
@@ -70,6 +73,12 @@ class UserController extends Controller
         $validated = $request->validate([
             'nama' => ['required', 'string', 'max:255'],
             'kelas' => ['nullable', 'string', 'max:255'],
+            'nim' => [
+                'nullable',
+                'string',
+                'max:30',
+                Rule::unique('users', 'nim')->ignore($user->id),
+            ],
             'email' => [
                 'required',
                 'email',
@@ -79,6 +88,7 @@ class UserController extends Controller
             'is_admin' => ['required', 'boolean'],
             'is_kosma' => ['required', 'boolean'],
             'is_dosen' => ['required', 'boolean'],
+            'is_pj' => ['required', 'boolean'],
             'is_active' => ['required', 'boolean'],
         ]);
 
