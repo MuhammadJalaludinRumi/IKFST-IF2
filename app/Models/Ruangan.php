@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+
 class Ruangan extends Model
 {
     protected $fillable = [
@@ -30,4 +31,5 @@ class Ruangan extends Model
     {
         return $this->belongsTo(Gedung::class);
     }
+    
 }

@@ -21,10 +21,13 @@ class HandleInertiaRequests extends Middleware
                         'id',
                         'nama',
                         'email',
+                        'kelas',
+                        'nim',
                         'is_kosma',
                         'is_dosen',
                         'is_admin',
                         'is_superAdmin',
+                        'is_pj',
                     ]),
             ],
 

@@ -1,7 +1,6 @@
-
-import { Head, useForm, usePage } from '@inertiajs/react';
-import type { FormEvent } from 'react';
-import AppLayout from '../../layouts/AppLayout';
+import { Head, useForm, usePage } from "@inertiajs/react";
+import type { FormEvent } from "react";
+import AppLayout from "../../layouts/AppLayout";
 
 interface Props {
     gedungs: {
@@ -12,6 +11,8 @@ interface Props {
         user: {
             nama: string;
             email: string;
+            nim?: string | null;
+            kelas?: string | null;
         };
     };
     flash?: {
@@ -23,36 +24,31 @@ export default function FormPengajuan({ gedungs }: Props) {
     const { auth, flash } = usePage<Props>().props;
 
     const { data, setData, post, processing, errors } = useForm({
-        gedung_id: '',
-        tanggal: '',
-        jam_mulai: '',
-        jam_selesai: '',
-        mata_kuliah: '',
-        jumlah_peserta: '',
-        alasan: '',
+        gedung_id: "",
+        tanggal: "",
+        jam_mulai: "",
+        jam_selesai: "",
+        mata_kuliah: "",
+        jumlah_peserta: "",
+        alasan: "",
     });
 
     function submit(e: FormEvent<HTMLFormElement>) {
         e.preventDefault();
-        post('/form-pengajuan');
+        post("/form-pengajuan");
     }
 
     const inputClass =
-        'w-full rounded-xl border border-[#E6E8DC] bg-white px-4 py-3 text-sm text-[#20251F] outline-none transition focus:border-[#263B2A] focus:ring-2 focus:ring-[#263B2A]/10';
+        "w-full rounded-xl border border-[#E6E8DC] bg-white px-4 py-3 text-sm text-[#20251F] outline-none transition focus:border-[#263B2A] focus:ring-2 focus:ring-[#263B2A]/10";
 
-    const labelClass =
-        'mb-2 block text-sm font-semibold text-[#20251F]';
+    const labelClass = "mb-2 block text-sm font-semibold text-[#20251F]";
 
     return (
         <>
             <Head title="Form Pengajuan Kelas" />
 
-            <AppLayout
-                userName={auth.user.nama}
-                userEmail={auth.user.email}
-            >
+            <AppLayout userName={auth.user.nama} userEmail={auth.user.email}>
                 <div className="mx-auto max-w-3xl">
-
                     <div className="mb-8">
                         <p className="text-sm font-medium text-[#64745F]">
                             Pengajuan Ruangan
@@ -79,28 +75,50 @@ export default function FormPengajuan({ gedungs }: Props) {
                         className="rounded-2xl border border-[#E6E8DC] bg-white p-6 shadow-sm sm:p-8"
                     >
                         {/* INFORMASI PENGAJU */}
-                        <div className="mb-8">
-                            <h2 className="mb-5 font-bold text-[#263B2A]">
+                        <div className="mb-8 space-y-4">
+                            <h2 className="mb-1 font-bold text-[#263B2A]">
                                 Informasi Pengaju
                             </h2>
 
-                            <label className={labelClass}>
-                                Nama Pengaju
-                            </label>
+                            <div>
+                                <label className={labelClass}>
+                                    Nama Pengaju
+                                </label>
+                                <input
+                                    type="text"
+                                    value={auth.user.nama}
+                                    disabled
+                                    className={`${inputClass} cursor-not-allowed bg-gray-50 text-gray-500`}
+                                />
+                            </div>
 
-                            <input
-                                type="text"
-                                value={auth.user.nama}
-                                disabled
-                                className={`${inputClass} cursor-not-allowed bg-gray-50 text-gray-500`}
-                            />
+                            <div className="grid gap-4 sm:grid-cols-2">
+                                <div>
+                                    <label className={labelClass}>NIM</label>
+                                    <input
+                                        type="text"
+                                        value={auth.user.nim ?? "-"}
+                                        disabled
+                                        className={`${inputClass} cursor-not-allowed bg-gray-50 text-gray-500`}
+                                    />
+                                </div>
 
-                            <p className="mt-2 text-xs text-gray-400">
-                                Nama diambil otomatis dari akun yang sedang login.
+                                <div>
+                                    <label className={labelClass}>Kelas</label>
+                                    <input
+                                        type="text"
+                                        value={auth.user.kelas ?? "-"}
+                                        disabled
+                                        className={`${inputClass} cursor-not-allowed bg-gray-50 text-gray-500`}
+                                    />
+                                </div>
+                            </div>
+
+                            <p className="text-xs text-gray-400">
+                                Data diambil otomatis dari akun yang sedang
+                                login.
                             </p>
                         </div>
-
-                        <div className="mb-8 border-t border-[#E6E8DC]" />
 
                         {/* DETAIL PENGAJUAN */}
                         <div className="space-y-5">
@@ -109,20 +127,16 @@ export default function FormPengajuan({ gedungs }: Props) {
                             </h2>
 
                             <div>
-                                <label className={labelClass}>
-                                    Gedung
-                                </label>
+                                <label className={labelClass}>Gedung</label>
 
                                 <select
                                     value={data.gedung_id}
                                     onChange={(e) =>
-                                        setData('gedung_id', e.target.value)
+                                        setData("gedung_id", e.target.value)
                                     }
                                     className={inputClass}
                                 >
-                                    <option value="">
-                                        Pilih gedung
-                                    </option>
+                                    <option value="">Pilih gedung</option>
 
                                     {gedungs.map((gedung) => (
                                         <option
@@ -148,10 +162,10 @@ export default function FormPengajuan({ gedungs }: Props) {
 
                                 <input
                                     type="date"
-                                    min={new Date().toLocaleDateString('en-CA')}
+                                    min={new Date().toLocaleDateString("en-CA")}
                                     value={data.tanggal}
                                     onChange={(e) =>
-                                        setData('tanggal', e.target.value)
+                                        setData("tanggal", e.target.value)
                                     }
                                     className={inputClass}
                                 />
@@ -173,7 +187,7 @@ export default function FormPengajuan({ gedungs }: Props) {
                                         type="time"
                                         value={data.jam_mulai}
                                         onChange={(e) =>
-                                            setData('jam_mulai', e.target.value)
+                                            setData("jam_mulai", e.target.value)
                                         }
                                         className={inputClass}
                                     />
@@ -194,7 +208,10 @@ export default function FormPengajuan({ gedungs }: Props) {
                                         type="time"
                                         value={data.jam_selesai}
                                         onChange={(e) =>
-                                            setData('jam_selesai', e.target.value)
+                                            setData(
+                                                "jam_selesai",
+                                                e.target.value,
+                                            )
                                         }
                                         className={inputClass}
                                     />
@@ -217,7 +234,7 @@ export default function FormPengajuan({ gedungs }: Props) {
                                     placeholder="Contoh: Pemrograman Web"
                                     value={data.mata_kuliah}
                                     onChange={(e) =>
-                                        setData('mata_kuliah', e.target.value)
+                                        setData("mata_kuliah", e.target.value)
                                     }
                                     className={inputClass}
                                 />
@@ -240,7 +257,10 @@ export default function FormPengajuan({ gedungs }: Props) {
                                     placeholder="Masukkan jumlah peserta"
                                     value={data.jumlah_peserta}
                                     onChange={(e) =>
-                                        setData('jumlah_peserta', e.target.value)
+                                        setData(
+                                            "jumlah_peserta",
+                                            e.target.value,
+                                        )
                                     }
                                     className={inputClass}
                                 />
@@ -262,7 +282,7 @@ export default function FormPengajuan({ gedungs }: Props) {
                                     placeholder="Jelaskan alasan penggunaan ruangan..."
                                     value={data.alasan}
                                     onChange={(e) =>
-                                        setData('alasan', e.target.value)
+                                        setData("alasan", e.target.value)
                                     }
                                     className={inputClass}
                                 />
@@ -282,8 +302,8 @@ export default function FormPengajuan({ gedungs }: Props) {
                                 className="w-full rounded-xl bg-[#263B2A] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#354D39] disabled:cursor-not-allowed disabled:opacity-60"
                             >
                                 {processing
-                                    ? 'Mengirim Pengajuan...'
-                                    : 'Kirim Pengajuan'}
+                                    ? "Mengirim Pengajuan..."
+                                    : "Kirim Pengajuan"}
                             </button>
                         </div>
                     </form>
